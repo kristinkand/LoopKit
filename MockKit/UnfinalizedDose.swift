@@ -204,7 +204,10 @@ public struct UnfinalizedDose: RawRepresentable, Equatable, CustomStringConverti
         self.startTime = startTime
         self.duration = duration
         
-        if let doseId = (rawValue["doseId"] ?? rawValue["decisionId"]) as? UUID {
+        // stored as a string: a UUID isn't a property-list type, and the pump manager's state then failed to save
+        if let doseId = ((rawValue["doseId"] ?? rawValue["decisionId"]) as? String).flatMap(UUID.init(uuidString:))
+            ?? (rawValue["doseId"] ?? rawValue["decisionId"]) as? UUID
+        {
             self.doseId = doseId
         }
 
@@ -234,7 +237,7 @@ public struct UnfinalizedDose: RawRepresentable, Equatable, CustomStringConverti
         ]
         
         if let doseId {
-            rawValue["doseId"] = doseId
+            rawValue["doseId"] = doseId.uuidString
         }
 
         if let scheduledUnits = scheduledUnits {
